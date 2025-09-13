@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Very Very Hard Puzzle 🧩</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(#b3e5fc, #0288d1);
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    h1 {
+      color: #fff;
+      text-shadow: 2px 2px 4px #000;
+      margin-bottom: 10px;
+    }
+
+    #puzzle {
+      display: grid;
+      gap: 1px;
+      margin-top: 20px;
+      border: 2px solid #01579b;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .piece {
+      cursor: grab;
+      transition: transform 0.2s;
+      background-size: cover;
+    }
+
+    .piece:hover {
+      transform: scale(0.9);
+    }
+
+    #message {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background: #4CAF50;
+      color: white;
+      border-radius: 20px;
+      font-weight: bold;
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+
+    #reset {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background: #FF5722;
+      color: white;
+      border: none;
+      border-radius: 20px;
+      font-size: 16px;
+      cursor: pointer;
+      display: none;
+    }
+
+    #reset:hover {
+      background: #E64A19;
+    }
+  </style>
+</head>
+<body>
+  <h1>VERY VERY HARD LEVEL 🧩</h1>
+  <div id="puzzle"></div>
+  <div id="message">Вітаю! Ти зібрав мега-пазл! 🎉</div>
+  <button id="reset">Грати знову</button>
+
+  <script>
+    const puzzle = document.getElementById("puzzle");
+    const message = document.getElementById("message");
+    const resetButton = document.getElementById("reset");
+
+    const size = 10; // 🔥 дуже складний рівень (10x10 = 100 шматочків)
+    const pieceSize = 50; // кожен шматочок 50x50px
+    const imgURL = "https://storage01.sb.by/iblock/be8/be89ed72c844e83bdd24bc7b0290057a/2ac84ba267d6dd0e5775d637d096b44b.jpg";
+
+    let positions = [];
+    let pieces = [];
+    let dragged;
+
+    function createPuzzle() {
+      puzzle.innerHTML = '';
+      pieces = [];
+      positions = [];
+
+      puzzle.style.gridTemplateColumns = `repeat(${size}, ${pieceSize}px)`;
+      puzzle.style.gridTemplateRows = `repeat(${size}, ${pieceSize}px)`;
+
+      for (let row = 0; row < size; row++) {
+        for (let col = 0; col < size; col++) {
+          positions.push({row, col});
+        }
+      }
+
+      positions.sort(() => Math.random() - 0.5);
+
+      positions.forEach((pos, i) => {
+        const piece = document.createElement("div");
+        piece.classList.add("piece");
+        piece.style.width = `${pieceSize}px`;
+        piece.style.height = `${pieceSize}px`;
+        piece.style.backgroundImage = `url("${imgURL}")`;
+        piece.style.backgroundSize = `${size * pieceSize}px ${size * pieceSize}px`;
+        piece.style.backgroundPosition = `-${pos.col * pieceSize}px -${pos.row * pieceSize}px`;
+
+        piece.draggable = true;
+        piece.dataset.correctRow = pos.row;
+        piece.dataset.correctCol = pos.col;
+        piece.dataset.currentRow = Math.floor(i / size);
+        piece.dataset.currentCol = i % size;
+
+        puzzle.appendChild(piece);
+        pieces.push(piece);
+      });
+    }
+
+    function checkPuzzle() {
+      let solved = true;
+      pieces.forEach(piece => {
+        if (parseInt(piece.dataset.currentRow) !== parseInt(piece.dataset.correctRow) ||
+            parseInt(piece.dataset.currentCol) !== parseInt(piece.dataset.correctCol)) {
+          solved = false;
+        }
+      });
+
+      if (solved) {
+        message.style.opacity = '1';
+        resetButton.style.display = 'block';
+      }
+    }
+
+    puzzle.addEventListener("dragstart", e => {
+      if (e.target.classList.contains("piece")) {
+        dragged = e.target;
+      }
+    });
+
+    puzzle.addEventListener("dragover", e => {
+      e.preventDefault();
+    });
+
+    puzzle.addEventListener("drop", e => {
+      e.preventDefault();
+      if (e.target.classList.contains("piece") && dragged !== e.target) {
+        const tempBgPos = dragged.style.backgroundPosition;
+        dragged.style.backgroundPosition = e.target.style.backgroundPosition;
+        e.target.style.backgroundPosition = tempBgPos;
+
+        const tempRow = dragged.dataset.currentRow;
+        const tempCol = dragged.dataset.currentCol;
+        dragged.dataset.currentRow = e.target.dataset.currentRow;
+        dragged.dataset.currentCol = e.target.dataset.currentCol;
+        e.target.dataset.currentRow = tempRow;
+        e.target.dataset.currentCol = tempCol;
+
+        checkPuzzle();
+      }
+    });
+
+    resetButton.addEventListener('click', () => {
+      message.style.opacity = '0';
+      resetButton.style.display = 'none';
+      createPuzzle();
+    });
+
+    createPuzzle();
+  </script>
+</body>
+</html>
